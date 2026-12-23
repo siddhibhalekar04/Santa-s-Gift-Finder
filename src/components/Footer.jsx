@@ -13,7 +13,7 @@ export default function Footer() {
               Santa&apos;s Gift <span className="text-gold-400">Finder</span>
             </p>
             <p className="text-xs text-slate-400">
-              Smart, rule-based Christmas gift recommendations · No API keys required
+              Independent gift discovery · Direct links to official Indian stores · No affiliate tracking
             </p>
           </div>
         </div>

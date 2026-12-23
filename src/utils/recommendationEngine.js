@@ -5,22 +5,36 @@
  *   - Interests match:      up to 35 pts
  *   - Age compatibility:    up to 25 pts
  *   - Relationship fit:     up to 15 pts
- *   - Budget sweet spot:    up to 15 pts (hard-filtered by [minBudget, maxBudget])
+ *   - Budget sweet spot:    up to 15 pts (hard-filtered by [minBudget, maxBudget] when priced)
  *   - Gift type alignment:  up to 10 pts
  * Total possible score:     100 pts
+ *
+ * Supports normalized products from:
+ *   - LIVE_PRODUCT    (authorized retailer APIs)
+ *   - RETAILER_SEARCH (verified store search fallback links)
+ *   - DEMO_PRODUCT    (curated local sample catalogue)
  */
 
+import { SOURCE_TYPES, normalizeDemoCatalogue } from '../integrations/productNormalizer.js';
+
 function isAgeStrictlyEligible(gift, age) {
-  // Prevent wildly inappropriate suggestions (e.g., kids' toys for adults,
-  // or adult skincare/tech gear for very young children).
+  if (gift.source === SOURCE_TYPES.SEARCH || gift.source === SOURCE_TYPES.LIVE) {
+    return true;
+  }
   if (age < 13 && gift.minAge >= 18) return false;
-  if (age >= 21 && gift.maxAge <= 12) return false;
-  return age >= gift.minAge - 4 && age <= gift.maxAge + 8;
+  if (age >= 18 && gift.maxAge <= 14) return false;
+  if (age >= 21 && gift.maxAge <= 16) return false;
+  return age >= gift.minAge - 3 && age <= gift.maxAge + 5;
 }
 
 function computeBudgetScore(price, minBudget, maxBudget) {
+  if (price === null || typeof price !== 'number') {
+    // Search links have no verified live price — assign neutral midpoint weight
+    return 8;
+  }
   const span = maxBudget - minBudget;
   if (span <= 0) return 15;
+  if (price < minBudget || price > maxBudget) return 4;
   const midpoint = minBudget + span * 0.55;
   const maxDist = Math.max(midpoint - minBudget, maxBudget - midpoint);
   const closeness = 1 - Math.min(Math.abs(price - midpoint) / (maxDist || 1), 1);
@@ -28,6 +42,9 @@ function computeBudgetScore(price, minBudget, maxBudget) {
 }
 
 function computeAgeScore(gift, age) {
+  if (gift.source === SOURCE_TYPES.SEARCH) {
+    return { score: 18, status: 'general' };
+  }
   if (age >= gift.minAge && age <= gift.maxAge) {
     return { score: 25, status: 'exact' };
   }
@@ -38,25 +55,33 @@ function computeAgeScore(gift, age) {
 }
 
 function computeInterestScore(gift, selectedInterests) {
-  const matchedInterests = gift.interests.filter((item) =>
+  const matchedInterests = (gift.interests || []).filter((item) =>
     selectedInterests.includes(item)
   );
   if (matchedInterests.length === 0) {
-    return { score: 0, matchedInterests };
+    // For live API items, also check keyword presence in title/description/category
+    const haystack = `${gift.name} ${gift.description} ${gift.category || ''}`.toLowerCase();
+    const keywordMatches = selectedInterests.filter((interest) =>
+      haystack.includes(interest.toLowerCase())
+    );
+    if (keywordMatches.length > 0) {
+      return { score: Math.min(30, 18 + keywordMatches.length * 6), matchedInterests: keywordMatches };
+    }
+    return { score: 0, matchedInterests: [] };
   }
   const coverageRatio =
     matchedInterests.length /
-    Math.min(selectedInterests.length, gift.interests.length);
+    Math.min(selectedInterests.length, Math.max(gift.interests.length, 1));
   const multiMatchBonus = Math.min((matchedInterests.length - 1) * 5, 10);
   const score = Math.min(35, Math.round(coverageRatio * 27 + multiMatchBonus));
   return { score, matchedInterests };
 }
 
 function computeRelationshipScore(gift, relationship) {
-  if (gift.relationships.includes(relationship)) {
+  if ((gift.relationships || []).includes(relationship)) {
     return { score: 15, exact: true };
   }
-  if (gift.relationships.includes('Other')) {
+  if ((gift.relationships || []).includes('Other')) {
     return { score: 7, exact: false };
   }
   return { score: 2, exact: false };
@@ -83,9 +108,17 @@ function buildReasons({
   const reasons = [];
 
   if (matchedInterests.length > 0) {
-    reasons.push(`Matches ${matchedInterests.join(' & ')} interest${matchedInterests.length > 1 ? 's' : ''}`);
-  } else {
-    reasons.push(`Popular crossover pick in ${gift.interests[0]}`);
+    reasons.push(
+      `Matches ${matchedInterests.join(' & ')} interest${matchedInterests.length > 1 ? 's' : ''}`
+    );
+  } else if (gift.category) {
+    reasons.push(`Related pick in ${gift.category}`);
+  }
+
+  if (gift.source === SOURCE_TYPES.SEARCH) {
+    reasons.push(`Verified ${gift.retailerName} search for your preferences`);
+  } else if (gift.source === SOURCE_TYPES.LIVE) {
+    reasons.push(`Live listing from ${gift.retailerName}`);
   }
 
   if (relResult.exact) {
@@ -104,17 +137,21 @@ function buildReasons({
     reasons.push(`Also feels ${criteria.giftType.toLowerCase()}`);
   }
 
-  const priceRange = criteria.maxBudget - criteria.minBudget;
-  if (priceRange > 0 && gift.price <= criteria.minBudget + priceRange * 0.45) {
-    reasons.push('Great value within your budget');
+  if (typeof gift.price === 'number') {
+    const priceRange = criteria.maxBudget - criteria.minBudget;
+    if (priceRange > 0 && gift.price <= criteria.minBudget + priceRange * 0.45) {
+      reasons.push('Great value within your budget');
+    } else if (gift.price >= criteria.minBudget && gift.price <= criteria.maxBudget) {
+      reasons.push('Fits cleanly inside your budget');
+    }
   } else {
-    reasons.push('Fits cleanly inside your budget');
+    reasons.push('Open retailer link to confirm live INR price');
   }
 
   return reasons;
 }
 
-export function getRecommendations(gifts, rawCriteria) {
+export function evaluateProduct(gift, rawCriteria) {
   const age = Number(rawCriteria.age);
   const minBudget = Number(rawCriteria.minBudget);
   const maxBudget = Number(rawCriteria.maxBudget);
@@ -122,87 +159,100 @@ export function getRecommendations(gifts, rawCriteria) {
     recipientName: rawCriteria.recipientName?.trim() || '',
     age,
     relationship: rawCriteria.relationship,
-    interests: rawCriteria.interests,
+    interests: rawCriteria.interests || [],
     minBudget,
     maxBudget,
     giftType: rawCriteria.giftType,
   };
 
-  const evaluate = (gift) => {
-    const budget = computeBudgetScore(gift.price, minBudget, maxBudget);
-    const ageResult = computeAgeScore(gift, age);
-    const interestResult = computeInterestScore(gift, criteria.interests);
-    const relResult = computeRelationshipScore(gift, criteria.relationship);
-    const typeResult = computeGiftTypeScore(gift, criteria.giftType);
+  const budget = computeBudgetScore(gift.price, minBudget, maxBudget);
+  const ageResult = computeAgeScore(gift, age);
+  const interestResult = computeInterestScore(gift, criteria.interests);
+  const relResult = computeRelationshipScore(gift, criteria.relationship);
+  const typeResult = computeGiftTypeScore(gift, criteria.giftType);
 
-    const total = Math.min(
-      99,
-      budget +
-        ageResult.score +
-        interestResult.score +
-        relResult.score +
-        typeResult.score
-    );
+  const total = Math.min(
+    99,
+    budget +
+      ageResult.score +
+      interestResult.score +
+      relResult.score +
+      typeResult.score
+  );
 
-    const reasons = buildReasons({
-      gift,
-      criteria,
-      matchedInterests: interestResult.matchedInterests,
-      ageResult,
-      relResult,
-      typeResult,
-    });
+  const reasons = buildReasons({
+    gift,
+    criteria,
+    matchedInterests: interestResult.matchedInterests,
+    ageResult,
+    relResult,
+    typeResult,
+  });
 
-    const primaryReason = reasons.slice(0, 2).join(' • ');
+  return {
+    ...gift,
+    matchScore: total,
+    matchedInterests: interestResult.matchedInterests,
+    reasons,
+    primaryReason: reasons.slice(0, 2).join(' • '),
+    scoreBreakdown: {
+      interests: { score: interestResult.score, max: 35 },
+      age: { score: ageResult.score, max: 25 },
+      relationship: { score: relResult.score, max: 15 },
+      budget: { score: budget, max: 15 },
+      giftType: { score: typeResult.score, max: 10 },
+    },
+  };
+}
 
-    return {
-      ...gift,
-      matchScore: total,
-      matchedInterests: interestResult.matchedInterests,
-      reasons,
-      primaryReason,
-      scoreBreakdown: {
-        interests: { score: interestResult.score, max: 35 },
-        age: { score: ageResult.score, max: 25 },
-        relationship: { score: relResult.score, max: 15 },
-        budget: { score: budget, max: 15 },
-        giftType: { score: typeResult.score, max: 10 },
-      },
-    };
+export function getRecommendations(rawGifts, rawCriteria) {
+  // Ensure existing demo catalogue items are properly normalized & tagged
+  const gifts =
+    rawGifts.length > 0 && rawGifts[0].source
+      ? rawGifts
+      : normalizeDemoCatalogue(rawGifts);
+
+  const age = Number(rawCriteria.age);
+  const minBudget = Number(rawCriteria.minBudget);
+  const maxBudget = Number(rawCriteria.maxBudget);
+  const criteria = {
+    recipientName: rawCriteria.recipientName?.trim() || '',
+    age,
+    relationship: rawCriteria.relationship,
+    interests: rawCriteria.interests || [],
+    minBudget,
+    maxBudget,
+    giftType: rawCriteria.giftType,
   };
 
   const eligible = gifts
-    .filter(
-      (gift) =>
-        gift.price >= minBudget &&
-        gift.price <= maxBudget &&
-        isAgeStrictlyEligible(gift, age)
-    )
-    .map(evaluate)
+    .filter((gift) => {
+      if (gift.price !== null && (gift.price < minBudget || gift.price > maxBudget)) {
+        return false;
+      }
+      return isAgeStrictlyEligible(gift, age);
+    })
+    .map((gift) => evaluateProduct(gift, criteria))
     .sort((a, b) => {
       if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
       if (b.matchedInterests.length !== a.matchedInterests.length) {
         return b.matchedInterests.length - a.matchedInterests.length;
       }
-      return a.price - b.price;
+      return (a.price ?? Number.MAX_SAFE_INTEGER) - (b.price ?? Number.MAX_SAFE_INTEGER);
     });
 
-  // Require at least some relevance when there are enough options;
-  // otherwise keep budget+age-eligible picks ranked cleanly so users see honest results.
   const strongMatches = eligible.filter(
     (item) => item.matchedInterests.length > 0 || item.matchScore >= 58
   );
 
-  const recommendations =
-    strongMatches.length > 0 ? strongMatches : eligible;
+  const recommendations = strongMatches.length > 0 ? strongMatches : eligible;
 
-  // Helpful fallback suggestions strictly labeled separately when 0 primary matches exist.
   let nearBudgetHints = [];
   if (recommendations.length === 0) {
     nearBudgetHints = gifts
-      .filter((gift) => isAgeStrictlyEligible(gift, age))
+      .filter((gift) => gift.price !== null && isAgeStrictlyEligible(gift, age))
       .map((gift) => {
-        const evaluated = evaluate(gift);
+        const evaluated = evaluateProduct(gift, criteria);
         const budgetDistance =
           gift.price < minBudget
             ? minBudget - gift.price
@@ -221,6 +271,63 @@ export function getRecommendations(gifts, rawCriteria) {
     recommendations,
     nearBudgetHints,
   };
+}
+
+/**
+ * Dynamic multi-store filtering & sorting applied client-side.
+ */
+export function filterAndSortProducts(items, filters, sortBy = 'match') {
+  const {
+    retailers = [],
+    categories = [],
+    brand = '',
+    minPrice = '',
+    maxPrice = '',
+    inStockOnly = false,
+  } = filters || {};
+
+  const minNum = minPrice === '' ? null : Number(minPrice);
+  const maxNum = maxPrice === '' ? null : Number(maxPrice);
+  const brandQuery = brand.trim().toLowerCase();
+
+  const filtered = items.filter((item) => {
+    if (retailers.length > 0 && !retailers.includes(item.retailerId)) {
+      return false;
+    }
+    if (
+      categories.length > 0 &&
+      !categories.includes(item.category) &&
+      !(item.interests || []).some((interest) => categories.includes(interest))
+    ) {
+      return false;
+    }
+    if (brandQuery && !(item.brand || '').toLowerCase().includes(brandQuery)) {
+      return false;
+    }
+    if (minNum !== null && Number.isFinite(minNum)) {
+      if (item.price === null || item.price < minNum) return false;
+    }
+    if (maxNum !== null && Number.isFinite(maxNum)) {
+      if (item.price === null || item.price > maxNum) return false;
+    }
+    if (inStockOnly && item.availability !== 'in_stock') {
+      return false;
+    }
+    return true;
+  });
+
+  return [...filtered].sort((a, b) => {
+    if (sortBy === 'price_asc') {
+      return (a.price ?? Number.MAX_SAFE_INTEGER) - (b.price ?? Number.MAX_SAFE_INTEGER);
+    }
+    if (sortBy === 'price_desc') {
+      return (b.price ?? -1) - (a.price ?? -1);
+    }
+    if (sortBy === 'retailer') {
+      return a.retailerName.localeCompare(b.retailerName) || (b.matchScore ?? 0) - (a.matchScore ?? 0);
+    }
+    return (b.matchScore ?? 0) - (a.matchScore ?? 0);
+  });
 }
 
 export function validateGiftForm(values) {

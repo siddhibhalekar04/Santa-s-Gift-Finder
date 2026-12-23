@@ -74,3 +74,12 @@ export const BUDGET_PRESETS = [
 ];
 
 export const WISHLIST_STORAGE_KEY = 'santas-gift-finder-wishlist-v1';
+
+export const SORT_OPTIONS = [
+  { value: 'match', label: 'Best recommendation match' },
+  { value: 'price_asc', label: 'Lowest price first' },
+  { value: 'price_desc', label: 'Highest price first' },
+  { value: 'retailer', label: 'Retailer (A–Z)' },
+];
+
+export const MAX_COMPARE_ITEMS = 4;

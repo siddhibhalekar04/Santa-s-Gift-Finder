@@ -9,13 +9,13 @@ const HIGHLIGHTS = [
   },
   {
     icon: IndianRupee,
-    title: 'INR Budget Ready',
-    detail: 'Curated gifts ₹999 – ₹11,999',
+    title: '6 Indian Retailers',
+    detail: 'Amazon, Flipkart, Croma & more',
   },
   {
     icon: ShieldCheck,
-    title: 'Zero Fake AI Claims',
-    detail: '100% local & privacy-safe',
+    title: 'Independent Discovery',
+    detail: 'No affiliates, ads, or sign-ups',
   },
 ];
 
@@ -40,7 +40,7 @@ export default function Hero({ catalogueCount }) {
         <div className="lg:col-span-6">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-gold-400/30 bg-gold-500/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-gold-200">
             <Sparkles className="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
-            <span>Smart, rule-based holiday gifting · {catalogueCount} curated picks</span>
+            <span>Multi-store gift discovery · India · {catalogueCount} demo ideas</span>
           </div>
 
           <h1 className="font-display text-4xl leading-[1.12] font-semibold tracking-tight text-ivory sm:text-5xl lg:text-[3.5rem]">

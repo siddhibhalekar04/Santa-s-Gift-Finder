@@ -1,13 +1,18 @@
-import { ArrowUpRight, Heart, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Heart, Scale, Trash2 } from 'lucide-react';
 import GiftCard from './GiftCard';
 import { formatINR } from '../utils/format';
 
 export default function WishlistSection({
   wishlist,
+  compareIds,
   onToggleWishlist,
+  onToggleCompare,
+  onOpenCompare,
   onClearWishlist,
 }) {
-  const totalValue = wishlist.reduce((sum, item) => sum + item.price, 0);
+  const pricedItems = wishlist.filter((item) => typeof item.price === 'number');
+  const totalValue = pricedItems.reduce((sum, item) => sum + item.price, 0);
+  const unpricedCount = wishlist.length - pricedItems.length;
 
   return (
     <section
@@ -33,29 +38,47 @@ export default function WishlistSection({
                 <>
                   You&apos;ve saved{' '}
                   <strong className="tabular-nums font-semibold text-ivory">
-                    {wishlist.length} gift{wishlist.length === 1 ? '' : 's'}
-                  </strong>{' '}
-                  estimated at{' '}
-                  <strong className="tabular-nums font-semibold text-gold-300">
-                    {formatINR(totalValue)}
+                    {wishlist.length} item{wishlist.length === 1 ? '' : 's'}
                   </strong>
-                  . Stored safely in your browser.
+                  {pricedItems.length > 0 && (
+                    <>
+                      {' '}
+                      (priced subtotal:{' '}
+                      <strong className="tabular-nums font-semibold text-gold-300">
+                        {formatINR(totalValue)}
+                      </strong>
+                      {unpricedCount > 0 ? ` + ${unpricedCount} store search link${unpricedCount > 1 ? 's' : ''}` : ''})
+                    </>
+                  )}
+                  . Persisted in your browser.
                 </>
               ) : (
-                'Bookmark favorite gift ideas as you browse—they stay saved even after refreshing.'
+                'Save live retailer products, verified search links, or demo ideas—they stay persisted after refreshing.'
               )}
             </p>
           </div>
 
           {wishlist.length > 0 && (
-            <button
-              type="button"
-              onClick={onClearWishlist}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 self-start rounded-full border border-white/12 bg-white/5 px-5 py-2 text-sm font-medium text-slate-300 transition-colors hover:border-crimson-400/50 hover:bg-crimson-700/20 hover:text-crimson-200 sm:self-auto"
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-              <span>Clear Wishlist</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+              {compareIds.size > 0 && (
+                <button
+                  type="button"
+                  onClick={onOpenCompare}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-gold-400/40 bg-gold-500/15 px-5 py-2 text-sm font-semibold text-gold-200 transition-colors hover:bg-gold-500/25"
+                >
+                  <Scale className="h-4 w-4" aria-hidden="true" />
+                  <span>Compare ({compareIds.size})</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClearWishlist}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-white/12 bg-white/5 px-5 py-2 text-sm font-medium text-slate-300 transition-colors hover:border-crimson-400/50 hover:bg-crimson-700/20 hover:text-crimson-200"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                <span>Clear Wishlist</span>
+              </button>
+            </div>
           )}
         </div>
 
@@ -67,7 +90,9 @@ export default function WishlistSection({
                 gift={gift}
                 index={index}
                 isSaved
+                isCompared={compareIds.has(gift.id)}
                 onToggleWishlist={onToggleWishlist}
+                onToggleCompare={onToggleCompare}
                 variant="wishlist"
               />
             ))}
@@ -81,8 +106,8 @@ export default function WishlistSection({
               Your wishlist is waiting to be filled
             </h3>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-300">
-              Tap the heart icon on any recommended gift to shortlist it here and compare
-              prices in INR before you wrap the perfect surprise.
+              Tap the heart icon on any product or retailer search link to shortlist it here,
+              compare options, and jump straight to the retailer when you&apos;re ready to buy.
             </p>
             <a
               href="#find-gifts"
