@@ -82,4 +82,17 @@ export const SORT_OPTIONS = [
   { value: 'retailer', label: 'Retailer (A–Z)' },
 ];
 
+export const SHOPPING_CATEGORIES = [
+  { id: 'All', label: 'All Suggestions' },
+  { id: 'Technology', label: 'Technology' },
+  { id: 'Fashion', label: 'Fashion' },
+  { id: 'Accessories', label: 'Accessories' },
+  { id: 'Books', label: 'Books' },
+  { id: 'Toys', label: 'Toys & Gaming' },
+  { id: 'Beauty', label: 'Beauty' },
+  { id: 'Home Decor', label: 'Home Décor' },
+  { id: 'Experiences', label: 'Experiences' },
+  { id: 'Personalized Gifts', label: 'Personalized Gifts' },
+];
+
 export const MAX_COMPARE_ITEMS = 4;

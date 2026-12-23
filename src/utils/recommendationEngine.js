@@ -280,6 +280,7 @@ export function filterAndSortProducts(items, filters, sortBy = 'match') {
   const {
     retailers = [],
     categories = [],
+    recipient = '',
     brand = '',
     minPrice = '',
     maxPrice = '',
@@ -294,11 +295,14 @@ export function filterAndSortProducts(items, filters, sortBy = 'match') {
     if (retailers.length > 0 && !retailers.includes(item.retailerId)) {
       return false;
     }
-    if (
-      categories.length > 0 &&
-      !categories.includes(item.category) &&
-      !(item.interests || []).some((interest) => categories.includes(interest))
-    ) {
+    if (categories.length > 0) {
+      const catMatch =
+        categories.includes(item.category) ||
+        (item.interests || []).some((interest) => categories.includes(interest)) ||
+        (categories.includes('Toys') && (item.category === 'Toys' || (item.interests || []).includes('Gaming')));
+      if (!catMatch) return false;
+    }
+    if (recipient && !(item.relationships || []).includes(recipient)) {
       return false;
     }
     if (brandQuery && !(item.brand || '').toLowerCase().includes(brandQuery)) {

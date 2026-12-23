@@ -8,6 +8,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import ProductImage from './ProductImage';
 import RetailerBadge from './RetailerBadge';
 import { SOURCE_META, SOURCE_TYPES } from '../integrations/productNormalizer';
 import { formatINR, getAvailabilityMeta } from '../utils/format';
@@ -18,6 +19,7 @@ export default function ComparisonDrawer({
   onClose,
   onRemove,
   onClearAll,
+  onZoomImage,
   sortBy,
   onSortChange,
 }) {
@@ -167,19 +169,15 @@ export default function ComparisonDrawer({
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
 
-                      <div className="aspect-[4/3] overflow-hidden rounded-xl bg-navy-900">
-                        {item.image ? (
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center">
-                            <Gift className="h-8 w-8 text-gold-400/70" aria-hidden="true" />
-                          </div>
-                        )}
-                      </div>
+                      <ProductImage
+                        src={item.image}
+                        alt={item.name}
+                        source={item.source}
+                        category={item.category || 'Gifts'}
+                        aspectClass="aspect-[4/3]"
+                        className="rounded-xl"
+                        onZoom={onZoomImage}
+                      />
                       <p className="mt-2.5 line-clamp-2 font-display text-sm font-semibold text-ivory">
                         {item.name}
                       </p>
@@ -255,11 +253,19 @@ export default function ComparisonDrawer({
                           {avail.label}
                         </span>
                       ) : (
-                        <span className="text-slate-500">Price unavailable</span>
+                        <span className="text-slate-500">Not verified</span>
                       )}
                     </td>
                   );
                 })}
+              </tr>
+              <tr>
+                <th scope="row" className="py-3 font-medium text-slate-400">Key Features / Tags</th>
+                {sortedItems.map((item) => (
+                  <td key={item.id} className="py-3 text-slate-300">
+                    {(item.interests || []).length > 0 ? item.interests.join(', ') : item.category}
+                  </td>
+                ))}
               </tr>
               <tr>
                 <th scope="row" className="py-3 font-medium text-slate-400">Match Score</th>

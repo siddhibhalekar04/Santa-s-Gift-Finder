@@ -4,6 +4,7 @@ import { Gift, Heart, Menu, X, Snowflake } from 'lucide-react';
 const NAV_LINKS = [
   { href: '#home', label: 'Home' },
   { href: '#find-gifts', label: 'Find Gifts' },
+  { href: '#all-suggestions', label: 'All Suggestions' },
   { href: '#wishlist', label: 'My Wishlist', hasBadge: true },
   { href: '#about', label: 'About' },
 ];

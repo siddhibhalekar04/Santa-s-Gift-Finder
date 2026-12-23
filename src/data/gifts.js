@@ -156,7 +156,7 @@ export const GIFT_CATALOGUE = [
       'Generously sized brushed merino-blend scarf in timeless holiday neutrals—effortlessly warm for crisp winter evenings.',
     price: 2799,
     image:
-      'https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1457545195570-67f207084966?auto=format&fit=crop&w=900&q=80',
     minAge: 18,
     maxAge: 90,
     interests: ['Fashion', 'Travel'],
@@ -456,7 +456,7 @@ export const GIFT_CATALOGUE = [
       'Ultra-soft breathable cotton-chenille throw woven in a deep winter hue, ideal for movie nights, reading nooks, and sofa styling.',
     price: 2399,
     image:
-      'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1633175118641-6001540f5dc7?auto=format&fit=crop&w=900&q=80',
     minAge: 12,
     maxAge: 95,
     interests: ['Home Decor', 'Books', 'Fashion'],
@@ -508,5 +508,101 @@ export const GIFT_CATALOGUE = [
     giftType: 'Surprise',
     secondaryTypes: ['Luxury', 'Practical'],
     relationships: ['Mother', 'Father', 'Friend', 'Other', 'Partner', 'Sister'],
+  },
+  {
+    id: 'exp-pottery-workshop-voucher',
+    name: 'Weekend Wheel Pottery Workshop Pass',
+    description:
+      'Hands-on 2-hour studio pottery session experience where two guests throw, shape, and glaze keepsake ceramic mugs together.',
+    price: 2999,
+    image:
+      'https://images.unsplash.com/photo-1595351298020-038700609878?auto=format&fit=crop&w=900&q=80',
+    minAge: 14,
+    maxAge: 70,
+    interests: ['Art', 'Travel'],
+    category: 'Experiences',
+    giftType: 'Surprise',
+    secondaryTypes: ['Creative', 'Fun'],
+    relationships: ['Partner', 'Friend', 'Sister', 'Mother', 'Brother'],
+  },
+  {
+    id: 'exp-specialty-coffee-tasting',
+    name: 'Artisan Coffee Tasting Experience Box',
+    description:
+      'Guided home cupping flight with four single-origin Indian roasts, tasting notes journal, and virtual brewer’s masterclass invite.',
+    price: 2199,
+    image:
+      'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=900&q=80',
+    minAge: 18,
+    maxAge: 80,
+    interests: ['Home Decor', 'Travel'],
+    category: 'Experiences',
+    giftType: 'Surprise',
+    secondaryTypes: ['Luxury', 'Educational'],
+    relationships: ['Partner', 'Father', 'Friend', 'Mother', 'Brother', 'Sister', 'Other'],
+  },
+  {
+    id: 'pers-engraved-pen-gift-box',
+    name: 'Engraved Brass Rollerball Gift Box',
+    description:
+      'Heirloom matte-navy and brass writing pen customizable with initials, nestled in a velvet-lined keepsake presentation box.',
+    price: 1599,
+    image:
+      'https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?auto=format&fit=crop&w=900&q=80',
+    minAge: 16,
+    maxAge: 90,
+    interests: ['Books', 'Fashion', 'Art'],
+    category: 'Personalized Gifts',
+    giftType: 'Luxury',
+    secondaryTypes: ['Practical', 'Surprise'],
+    relationships: ['Father', 'Mother', 'Partner', 'Friend', 'Brother', 'Sister', 'Other'],
+  },
+  {
+    id: 'pers-custom-photo-frame',
+    name: 'Personalized Walnut Memory Photo Frame',
+    description:
+      'Hand-finished solid wood tabletop frame featuring custom engraved message plate—timeless for holiday family portraits.',
+    price: 1299,
+    image:
+      'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80',
+    minAge: 12,
+    maxAge: 95,
+    interests: ['Home Decor', 'Art'],
+    category: 'Personalized Gifts',
+    giftType: 'Surprise',
+    secondaryTypes: ['Creative'],
+    relationships: ['Mother', 'Father', 'Partner', 'Sister', 'Friend', 'Other'],
+  },
+  {
+    id: 'acc-minimal-card-wallet',
+    name: 'Slim Bifold Leather Card Wallet',
+    description:
+      'Compact RFID-blocking full-grain wallet holding 8 cards and folded bills comfortably—clean everyday accessory gift.',
+    price: 1699,
+    image:
+      'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=80',
+    minAge: 17,
+    maxAge: 85,
+    interests: ['Fashion', 'Travel'],
+    category: 'Accessories',
+    giftType: 'Practical',
+    secondaryTypes: ['Luxury'],
+    relationships: ['Father', 'Brother', 'Partner', 'Friend', 'Other'],
+  },
+  {
+    id: 'toys-plush-teddy-keepsake',
+    name: 'Holiday Knit Plush Bear Keepsake',
+    description:
+      'Soft hypoallergenic cotton-knit teddy wearing a cozy winter scarf—safe, huggable gift crafted for young children.',
+    price: 1199,
+    image:
+      'https://images.unsplash.com/photo-1559454403-b8fb88521f11?auto=format&fit=crop&w=900&q=80',
+    minAge: 2,
+    maxAge: 11,
+    interests: ['Art', 'Books'],
+    category: 'Toys',
+    giftType: 'Fun',
+    secondaryTypes: ['Surprise'],
+    relationships: ['Child', 'Sister', 'Brother', 'Other'],
   },
 ];

@@ -7,6 +7,7 @@ export default function WishlistSection({
   compareIds,
   onToggleWishlist,
   onToggleCompare,
+  onZoomImage,
   onOpenCompare,
   onClearWishlist,
 }) {
@@ -93,6 +94,7 @@ export default function WishlistSection({
                 isCompared={compareIds.has(gift.id)}
                 onToggleWishlist={onToggleWishlist}
                 onToggleCompare={onToggleCompare}
+                onZoomImage={onZoomImage}
                 variant="wishlist"
               />
             ))}

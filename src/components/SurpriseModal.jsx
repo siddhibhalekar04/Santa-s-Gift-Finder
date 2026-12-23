@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Check, ExternalLink, Gift, Heart, Search, Shuffle, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Check, ExternalLink, Heart, Search, Shuffle, Sparkles, X } from 'lucide-react';
+import ProductImage from './ProductImage';
 import RetailerBadge from './RetailerBadge';
 import { SOURCE_META, SOURCE_TYPES } from '../integrations/productNormalizer';
 import { formatINR, getMatchTier } from '../utils/format';
@@ -12,13 +13,9 @@ export default function SurpriseModal({
   canPickAnother,
   isSaved,
   onToggleWishlist,
+  onZoomImage,
 }) {
   const dialogRef = useRef(null);
-  const [imgError, setImgError] = useState(false);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [gift?.id]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -98,27 +95,18 @@ export default function SurpriseModal({
           </div>
 
           <div className="grid gap-0 md:grid-cols-12">
-            <div className="relative aspect-[4/3] bg-navy-950 md:col-span-5 md:aspect-auto">
-              {imgError || !gift.image ? (
-                <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-2 bg-gradient-to-br from-emerald-950 to-navy-950 p-6">
-                  <Gift className="h-12 w-12 text-gold-400" aria-hidden="true" />
-                  <span className="text-xs text-slate-400">{gift.giftType} Gift</span>
-                </div>
-              ) : (
-                <img
-                  src={gift.image}
-                  alt={gift.name}
-                  onError={() => setImgError(true)}
-                  className="h-full w-full object-cover"
-                />
-              )}
-              <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent"
-                aria-hidden="true"
+            <div className="relative bg-navy-950 md:col-span-5">
+              <ProductImage
+                src={gift.image}
+                alt={gift.name}
+                source={sourceType}
+                category={gift.category || 'Gifts'}
+                aspectClass="aspect-[4/3] md:h-full md:min-h-[280px]"
+                onZoom={onZoomImage}
               />
               {typeof gift.matchScore === 'number' && (
                 <span
-                  className={`tabular-nums absolute top-3 left-3 rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur-md ${tier.className}`}
+                  className={`tabular-nums pointer-events-none absolute top-3 left-3 rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur-md ${tier.className}`}
                 >
                   {gift.matchScore}% match
                 </span>

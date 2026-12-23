@@ -9,29 +9,29 @@
  */
 
 export const SOURCE_TYPES = Object.freeze({
-  LIVE: 'VERIFIED_PRODUCT',
+  LIVE: 'LIVE_PRODUCT',
   SEARCH: 'RETAILER_SEARCH',
-  DEMO: 'DEMO_PRODUCT',
+  DEMO: 'DEMO',
 });
 
 export const SOURCE_META = Object.freeze({
   [SOURCE_TYPES.LIVE]: {
-    label: 'Verified Product',
-    shortLabel: 'Verified',
-    description: 'Verified actual product details from an authorized public feed or API.',
-    className: 'border-emerald-400/40 bg-emerald-500/20 text-emerald-200',
+    label: 'LIVE PRODUCT',
+    shortLabel: 'LIVE PRODUCT',
+    description: 'Verified product listing with actual product image and available verified details.',
+    className: 'border-emerald-400/45 bg-emerald-500/20 text-emerald-200',
   },
   [SOURCE_TYPES.SEARCH]: {
-    label: 'Retailer Search',
-    shortLabel: 'Retailer Search',
-    description: 'Direct search link on the official shopping website. Check live price on store.',
-    className: 'border-sky-400/35 bg-sky-500/15 text-sky-200',
+    label: 'RETAILER SEARCH',
+    shortLabel: 'RETAILER SEARCH',
+    description: 'A search link to find matching products on the official retailer website.',
+    className: 'border-sky-400/40 bg-sky-500/15 text-sky-200',
   },
   [SOURCE_TYPES.DEMO]: {
-    label: 'Demo Idea',
-    shortLabel: 'Demo Idea',
-    description: 'Curated sample gift idea for discovery (not a live retailer listing).',
-    className: 'border-gold-400/35 bg-gold-500/15 text-gold-200',
+    label: 'DEMO',
+    shortLabel: 'DEMO',
+    description: 'Sample data used only for demonstration (not a live retailer listing).',
+    className: 'border-gold-400/40 bg-gold-500/15 text-gold-200',
   },
 });
 
@@ -136,7 +136,7 @@ export function normalizeDemoCatalogue(gifts) {
       brand: 'Curated Gift Idea',
       retailerId: 'demo',
       retailerName: 'Demo Catalogue',
-      category: gift.interests?.[0] || 'General',
+      category: gift.category || gift.interests?.[0] || 'General',
       availability: AVAILABILITY_STATES.UNKNOWN,
       lastCheckedAt: null,
       source: SOURCE_TYPES.DEMO,

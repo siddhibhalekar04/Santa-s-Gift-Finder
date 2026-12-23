@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   ArrowUpDown,
   Filter,
+  LayoutGrid,
+  List,
   RefreshCw,
   RotateCcw,
   Scale,
@@ -28,6 +30,8 @@ export default function ResultsSection({
   suggestedQueries,
   filters,
   sortBy,
+  viewMode = 'grid',
+  onViewModeChange,
   onFilterChange,
   onSortChange,
   onResetResultFilters,
@@ -40,6 +44,7 @@ export default function ResultsSection({
   compareItems,
   onToggleWishlist,
   onToggleCompare,
+  onZoomImage,
   onOpenCompare,
   onSurpriseMe,
   onClearAll,
@@ -331,6 +336,42 @@ export default function ResultsSection({
                       Clear filters
                     </button>
                   )}
+
+                  {onViewModeChange && (
+                    <div
+                      role="group"
+                      aria-label="Results view mode"
+                      className="inline-flex rounded-full border border-white/15 bg-navy-950/75 p-0.5"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onViewModeChange('grid')}
+                        aria-pressed={viewMode === 'grid'}
+                        aria-label="Grid view"
+                        className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                          viewMode === 'grid'
+                            ? 'bg-gold-500 text-navy-950'
+                            : 'text-slate-300 hover:text-ivory'
+                        }`}
+                      >
+                        <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onViewModeChange('list')}
+                        aria-pressed={viewMode === 'list'}
+                        aria-label="List view"
+                        className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                          viewMode === 'list'
+                            ? 'bg-gold-500 text-navy-950'
+                            : 'text-slate-300 hover:text-ivory'
+                        }`}
+                      >
+                        <List className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+
                   <label className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-white/15 bg-navy-950/75 px-3.5 py-1.5 text-xs text-slate-300">
                     <ArrowUpDown className="h-3.5 w-3.5 text-gold-300" aria-hidden="true" />
                     <span className="visually-hidden">Sort results</span>
@@ -493,19 +534,21 @@ export default function ResultsSection({
                       <span>Verified Products</span>
                     </h3>
                   <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-                    Verified Product · {filteredLiveProducts.length}
+                    LIVE PRODUCT · {filteredLiveProducts.length}
                   </span>
                 </div>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className={viewMode === 'list' ? 'flex flex-col gap-5' : 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'}>
                   {filteredLiveProducts.map((gift, index) => (
                     <GiftCard
                       key={gift.id}
                       gift={gift}
                       index={index}
+                      layout={viewMode}
                       isSaved={wishlistIds.has(gift.id)}
                       isCompared={compareItems.some((c) => c.id === gift.id)}
                       onToggleWishlist={onToggleWishlist}
                       onToggleCompare={onToggleCompare}
+                      onZoomImage={onZoomImage}
                       variant="result"
                     />
                   ))}
@@ -529,7 +572,7 @@ export default function ResultsSection({
                     </p>
                   </div>
                   <span className="rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-200">
-                    Retailer Search
+                    RETAILER SEARCH
                   </span>
                 </div>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -542,6 +585,7 @@ export default function ResultsSection({
                       isCompared={compareItems.some((c) => c.id === item.id)}
                       onToggleWishlist={onToggleWishlist}
                       onToggleCompare={onToggleCompare}
+                      onZoomImage={onZoomImage}
                       variant="result"
                     />
                   ))}
@@ -563,19 +607,21 @@ export default function ResultsSection({
                     </p>
                   </div>
                   <span className="rounded-full border border-gold-400/35 bg-gold-500/15 px-3 py-1 text-xs font-semibold text-gold-200">
-                    Demo Idea · {filteredDemoProducts.length}
+                    DEMO · {filteredDemoProducts.length}
                   </span>
                 </div>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className={viewMode === 'list' ? 'flex flex-col gap-5' : 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'}>
                   {filteredDemoProducts.map((gift, index) => (
                     <GiftCard
                       key={gift.id}
                       gift={gift}
                       index={index}
+                      layout={viewMode}
                       isSaved={wishlistIds.has(gift.id)}
                       isCompared={compareItems.some((c) => c.id === gift.id)}
                       onToggleWishlist={onToggleWishlist}
                       onToggleCompare={onToggleCompare}
+                      onZoomImage={onZoomImage}
                       variant="result"
                     />
                   ))}
@@ -633,6 +679,7 @@ export default function ResultsSection({
                           isCompared={compareItems.some((c) => c.id === gift.id)}
                           onToggleWishlist={onToggleWishlist}
                           onToggleCompare={onToggleCompare}
+                          onZoomImage={onZoomImage}
                           variant="hint"
                         />
                       ))}

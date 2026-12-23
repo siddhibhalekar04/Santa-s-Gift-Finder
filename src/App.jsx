@@ -4,10 +4,12 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import GiftFinderForm from './components/GiftFinderForm';
 import ResultsSection from './components/ResultsSection';
+import AllSuggestionsSection from './components/AllSuggestionsSection';
 import WishlistSection from './components/WishlistSection';
 import AboutSection from './components/AboutSection';
 import SurpriseModal from './components/SurpriseModal';
 import ComparisonDrawer from './components/ComparisonDrawer';
+import ImageLightboxModal from './components/ImageLightboxModal';
 import Footer from './components/Footer';
 import {
   DEFAULT_FORM_STATE,
@@ -75,6 +77,8 @@ export default function App() {
 
   const [resultFilters, setResultFilters] = useState(DEFAULT_RESULT_FILTERS);
   const [sortBy, setSortBy] = useState('match');
+  const [viewMode, setViewMode] = useState('grid');
+  const [lightboxImage, setLightboxImage] = useState(null);
 
   const [wishlist, setWishlist] = useState(loadInitialWishlist);
   const [compareItems, setCompareItems] = useState([]);
@@ -100,7 +104,7 @@ export default function App() {
   }, [wishlist]);
 
   useEffect(() => {
-    const sectionIds = ['home', 'find-gifts', 'wishlist', 'about'];
+    const sectionIds = ['home', 'find-gifts', 'all-suggestions', 'wishlist', 'about'];
     const elements = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
     const observer = new IntersectionObserver(
       (entries) => {
@@ -355,6 +359,8 @@ export default function App() {
             suggestedQueries={suggestedQueries}
             filters={resultFilters}
             sortBy={sortBy}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
             onFilterChange={handleResultFilterChange}
             onSortChange={setSortBy}
             onResetResultFilters={handleResetResultFilters}
@@ -367,9 +373,22 @@ export default function App() {
             compareItems={compareItems}
             onToggleWishlist={handleToggleWishlist}
             onToggleCompare={handleToggleCompare}
+            onZoomImage={setLightboxImage}
             onOpenCompare={() => setCompareOpen(true)}
             onSurpriseMe={handleSurpriseMe}
             onClearAll={handleClearAll}
+          />
+
+          <AllSuggestionsSection
+            catalogue={NORMALIZED_DEMO_CATALOGUE}
+            recipientCriteria={resultData?.criteria || null}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            wishlistIds={wishlistIds}
+            compareIds={compareIds}
+            onToggleWishlist={handleToggleWishlist}
+            onToggleCompare={handleToggleCompare}
+            onZoomImage={setLightboxImage}
           />
 
           <WishlistSection
@@ -377,6 +396,7 @@ export default function App() {
             compareIds={compareIds}
             onToggleWishlist={handleToggleWishlist}
             onToggleCompare={handleToggleCompare}
+            onZoomImage={setLightboxImage}
             onOpenCompare={() => setCompareOpen(true)}
             onClearWishlist={handleClearWishlist}
           />
@@ -421,6 +441,7 @@ export default function App() {
           setCompareItems([]);
           setCompareOpen(false);
         }}
+        onZoomImage={setLightboxImage}
         sortBy={sortBy}
         onSortChange={setSortBy}
       />
@@ -433,6 +454,12 @@ export default function App() {
         canPickAnother={surprisePool.length > 1}
         isSaved={surpriseGift ? wishlistIds.has(surpriseGift.id) : false}
         onToggleWishlist={handleToggleWishlist}
+        onZoomImage={setLightboxImage}
+      />
+
+      <ImageLightboxModal
+        imageData={lightboxImage}
+        onClose={() => setLightboxImage(null)}
       />
 
       {toast && (

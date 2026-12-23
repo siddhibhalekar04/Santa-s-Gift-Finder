@@ -25,6 +25,9 @@ export default function Footer() {
           <a href="#find-gifts" className="transition-colors hover:text-gold-200">
             Find Gifts
           </a>
+          <a href="#all-suggestions" className="transition-colors hover:text-gold-200">
+            All Suggestions
+          </a>
           <a href="#wishlist" className="transition-colors hover:text-gold-200">
             My Wishlist
           </a>
