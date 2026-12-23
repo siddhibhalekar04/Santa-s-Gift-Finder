@@ -1,0 +1,286 @@
+@import "tailwindcss";
+
+@theme {
+  /* Midnight Navy Scale */
+  --color-navy-950: #081020;
+  --color-navy-900: #0c172b;
+  --color-navy-850: #101e36;
+  --color-navy-800: #152642;
+  --color-navy-700: #1e335a;
+  --color-navy-600: #2b4575;
+
+  /* Emerald Green Scale */
+  --color-emerald-950: #052e1f;
+  --color-emerald-900: #0b3f29;
+  --color-emerald-800: #0f5132;
+  --color-emerald-700: #146c43;
+  --color-emerald-500: #10b981;
+  --color-emerald-400: #34d399;
+  --color-emerald-300: #6ee7b7;
+
+  /* Champagne Gold Scale */
+  --color-gold-600: #b08a24;
+  --color-gold-500: #d4af37;
+  --color-gold-400: #e2c15a;
+  --color-gold-300: #ecd58a;
+  --color-gold-200: #f5e6b8;
+
+  /* Subtle Christmas Red Scale */
+  --color-crimson-700: #7f1524;
+  --color-crimson-600: #9b1c2e;
+  --color-crimson-500: #c83244;
+  --color-crimson-400: #e05666;
+  --color-crimson-300: #f08a96;
+
+  /* Warm Ivory Text */
+  --color-ivory: #f8f5ee;
+
+  /* Fonts */
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    font-family: var(--font-sans);
+    background-color: var(--color-navy-950);
+    color: var(--color-ivory);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--color-navy-950);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(15, 81, 50, 0.22), transparent 65%),
+      radial-gradient(ellipse 55% 40% at 88% 12%, rgba(212, 175, 55, 0.08), transparent 60%);
+    min-height: 100svh;
+  }
+
+  /* High-contrast accessible focus indicator */
+  :where(a:any-link, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--color-gold-400);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+  }
+}
+
+/* Visually hidden accessibility utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Skip link when focused */
+.skip-link:focus {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-gold-500);
+  color: var(--color-navy-950);
+  font-weight: 600;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* Refined ambient snowfall (compositor-friendly transform & opacity only) */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.55;
+  }
+  88% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 18px), 105vh, 0);
+    opacity: 0;
+  }
+}
+
+.snowflake {
+  position: fixed;
+  top: -1rem;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(245, 230, 184, 0.9), rgba(255, 255, 255, 0.15));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snow-active .snowflake {
+    animation-name: snowfall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+}
+
+/* Card reveal transition */
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-card-rise {
+    animation: cardRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Subtle hero image edge blend into midnight navy canvas */
+.hero-art-mask {
+  mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 58%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 58%, transparent 100%);
+}
+
+/* Subtle champagne gold shimmer text */
+.text-gold-gradient {
+  background: linear-gradient(120deg, #f5e6b8 0%, #d4af37 48%, #e6c96e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Native top-layer <dialog> styling & scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+  max-width: min(94vw, 44rem);
+  width: 100%;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ivory);
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale(0.97);
+  transition:
+    opacity 0.24s ease-out,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    display 0.24s,
+    overlay 0.24s;
+  transition-behavior: allow-discrete;
+}
+
+dialog:modal[open] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@starting-style {
+  dialog:modal[open] {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.96);
+  }
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(4, 9, 18, 0.78);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition:
+    opacity 0.24s ease-out,
+    display 0.24s,
+    overlay 0.24s;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog:modal,
+  dialog::backdrop {
+    transition-duration: 0.01ms;
+    transform: none;
+  }
+}
+
+/* Smooth spin helper */
+@media (prefers-reduced-motion: no-preference) {
+  .animate-spin-gentle {
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Glass surface utility */
+.glass-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(21, 38, 66, 0.78) 0%,
+    rgba(12, 23, 43, 0.88) 100%
+  );
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-navy-950);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-navy-700);
+  border: 2px solid var(--color-navy-950);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.45);
+}
