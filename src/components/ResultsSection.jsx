@@ -17,6 +17,7 @@ import {
 import GiftCard from './GiftCard';
 import StoreStatusBanner from './StoreStatusBanner';
 import RetailerBadge from './RetailerBadge';
+import { AnimatedGiftBox, CutePineTree, CuteSnowman } from './FestiveDecorations';
 import { RETAILERS } from '../integrations/retailerRegistry';
 import { INTERESTS, SORT_OPTIONS } from '../data/constants';
 import { SOURCE_TYPES } from '../integrations/productNormalizer';
@@ -127,11 +128,9 @@ export default function ResultsSection({
         {isSearching && (
           <div role="status" aria-live="polite" className="py-6">
             <div className="mb-8 flex flex-col items-center text-center">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-gold-400/35 bg-gold-500/10">
-                <Sparkles className="h-5 w-5 animate-pulse text-gold-300" aria-hidden="true" />
-              </div>
-              <p className="mt-4 font-display text-2xl font-semibold text-ivory">
-                Searching Stores &amp; Ranking Matches...
+              <AnimatedGiftBox loading color="crimson" className="h-16 w-16" />
+              <p className="mt-3 font-display text-2xl font-semibold text-ivory">
+                Unwrapping Santa&apos;s Best Matches...
               </p>
               <p className="mt-1 text-sm text-slate-400">
                 Generating search keywords and ranking matching gift ideas.
@@ -244,12 +243,13 @@ export default function ResultsSection({
               </div>
             </div>
 
-            {/* Dynamic Keyword Search Bar & Generated Queries */}
-            <div className="mt-7 rounded-2xl border border-white/10 bg-navy-950/65 p-4 sm:p-5">
+            {/* Dynamic Magical Keyword Search Bar & Generated Queries */}
+            <div className="magical-search-glow mt-7 rounded-2xl border border-gold-400/25 bg-navy-950/75 p-4 sm:p-5">
               <form
                 onSubmit={handleKeywordFormSubmit}
                 className="flex flex-col gap-3 sm:flex-row sm:items-center"
               >
+                <CutePineTree className="hidden h-10 w-8 shrink-0 sm:block" />
                 <div className="relative flex-1">
                   <Search
                     className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-gold-300"
@@ -263,8 +263,8 @@ export default function ResultsSection({
                     type="search"
                     value={keywordInput}
                     onChange={(e) => setKeywordInput(e.target.value)}
-                    placeholder={activeKeyword || 'e.g., wireless headphones under ₹3000'}
-                    className="min-h-[46px] w-full rounded-xl border border-white/15 bg-navy-900/80 pr-4 pl-11 text-sm text-ivory placeholder:text-slate-500 focus:border-gold-400"
+                    placeholder={activeKeyword || 'Find the perfect Christmas gift...'}
+                    className="min-h-[46px] w-full rounded-xl border border-white/15 bg-navy-900/85 pr-4 pl-11 text-sm text-ivory placeholder:text-slate-400 focus:border-gold-400"
                   />
                 </div>
                 <button
@@ -632,11 +632,9 @@ export default function ResultsSection({
             {/* Empty State */}
             {totalDisplayed === 0 && (
               <div className="mt-10">
-                <div className="glass-panel mx-auto max-w-xl rounded-3xl px-6 py-10 text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-gold-400/25 bg-gold-500/10 text-gold-300">
-                    <SearchX className="h-7 w-7" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-4 font-display text-2xl font-semibold text-ivory">
+                <div className="glass-panel mx-auto flex max-w-xl flex-col items-center rounded-3xl px-6 py-10 text-center">
+                  <CuteSnowman className="h-24 w-20" />
+                  <h3 className="mt-3 font-display text-2xl font-semibold text-ivory">
                     No matching items for the current filters
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-300">

@@ -16,6 +16,7 @@ import {
   RELATIONSHIPS,
 } from '../data/constants';
 import { validateGiftForm } from '../utils/recommendationEngine';
+import { CutePineTree } from './FestiveDecorations';
 
 export default function GiftFinderForm({
   values,
@@ -114,7 +115,13 @@ export default function GiftFinderForm({
       className="relative py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="scroll-reveal relative mx-auto max-w-2xl text-center">
+          <div className="pointer-events-none absolute -top-2 -left-16 hidden md:block" aria-hidden="true">
+            <CutePineTree className="h-16 w-14 opacity-90" />
+          </div>
+          <div className="pointer-events-none absolute -top-2 -right-16 hidden md:block" aria-hidden="true">
+            <CutePineTree className="h-16 w-14 opacity-90" />
+          </div>
           <p className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-900/30 px-3.5 py-1 text-xs font-semibold tracking-wide text-emerald-300 uppercase">
             <Gift className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Interactive Gift Finder</span>

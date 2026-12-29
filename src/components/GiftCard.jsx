@@ -143,7 +143,7 @@ export default function GiftCard({
             {variant === 'wishlist' ? (
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
-              <Heart className={`h-3.5 w-3.5 ${isSaved ? 'fill-current' : ''}`} aria-hidden="true" />
+              <Heart className={`h-3.5 w-3.5 ${isSaved ? 'animate-festive-pop fill-current' : ''}`} aria-hidden="true" />
             )}
           </button>
         </div>
@@ -407,7 +407,7 @@ export default function GiftCard({
                 }`}
               >
                 <Heart
-                  className={`h-3.5 w-3.5 ${isSaved ? 'fill-crimson-400 text-crimson-400' : ''}`}
+                  className={`h-3.5 w-3.5 ${isSaved ? 'animate-festive-pop fill-crimson-400 text-crimson-400' : ''}`}
                   aria-hidden="true"
                 />
                 <span>{isSaved ? 'Saved' : 'Wishlist'}</span>

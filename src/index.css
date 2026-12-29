@@ -113,13 +113,16 @@
     opacity: 0;
   }
   12% {
-    opacity: 0.55;
+    opacity: var(--snow-opacity, 0.7);
+  }
+  50% {
+    transform: translate3d(calc(var(--snow-drift, 18px) * 0.55), 50vh, 0);
   }
   88% {
-    opacity: 0.4;
+    opacity: var(--snow-opacity, 0.55);
   }
   100% {
-    transform: translate3d(var(--snow-drift, 18px), 105vh, 0);
+    transform: translate3d(var(--snow-drift, 18px), 108vh, 0);
     opacity: 0;
   }
 }
@@ -129,7 +132,18 @@
   top: -1rem;
   border-radius: 9999px;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(245, 230, 184, 0.9), rgba(255, 255, 255, 0.15));
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(245, 230, 184, 0.55) 55%, rgba(255, 255, 255, 0.05) 100%);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.carousel-snowflake {
+  position: absolute;
+  top: -0.75rem;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(245, 230, 184, 0.2));
   opacity: 0;
   will-change: transform, opacity;
 }
@@ -139,6 +153,149 @@
     animation-name: snowfall;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
+  }
+
+  .snow-active .carousel-snowflake {
+    animation-name: carouselSnow;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes carouselSnow {
+  0% {
+    transform: translate3d(0, -10%, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 14px), 240px, 0);
+    opacity: 0;
+  }
+}
+
+/* Gently swinging Christmas ornaments */
+@keyframes ornamentSwing {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-ornament-swing {
+    transform-origin: top center;
+    animation: ornamentSwing var(--swing-duration, 4.2s) ease-in-out infinite;
+    animation-delay: var(--swing-delay, 0s);
+  }
+}
+
+/* Soft glowing fairy lights */
+@keyframes bulbGlow {
+  0%, 100% {
+    opacity: 0.6;
+    filter: brightness(0.95);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-bulb-glow {
+    animation: bulbGlow var(--bulb-duration, 2.8s) ease-in-out infinite;
+    animation-delay: var(--bulb-delay, 0s);
+  }
+}
+
+/* Subtle gift box lid opening */
+@keyframes giftLidPop {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  45% {
+    transform: translate3d(-2px, -7px, 0) rotate(-12deg);
+  }
+  70% {
+    transform: translate3d(-1px, -4px, 0) rotate(-6deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gift-box-animated .gift-lid {
+    transform-origin: bottom left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gift-box-animated:hover .gift-lid,
+  .gift-box-loading .gift-lid {
+    animation: giftLidPop 1.4s ease-in-out infinite;
+  }
+}
+
+/* Magical search bar glowing border */
+@keyframes searchBorderPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.25), 0 0 18px rgba(16, 185, 129, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.52), 0 0 28px rgba(212, 175, 55, 0.22), 0 0 18px rgba(16, 185, 129, 0.18);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .magical-search-glow {
+    animation: searchBorderPulse 3.6s ease-in-out infinite;
+  }
+
+  .magical-search-glow:focus-within {
+    box-shadow: 0 0 0 2px rgba(226, 193, 90, 0.65), 0 0 34px rgba(212, 175, 55, 0.28);
+  }
+}
+
+/* Wishlist heart pop */
+@keyframes festivePop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-festive-pop {
+    animation: festivePop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Scroll-triggered heading reveal (falls back visible if reduced motion) */
+.scroll-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-reveal {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .scroll-reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 

@@ -1,5 +1,6 @@
 import { ArrowUpRight, Heart, Scale, Trash2 } from 'lucide-react';
 import GiftCard from './GiftCard';
+import { CuteSnowman } from './FestiveDecorations';
 import { formatINR } from '../utils/format';
 
 export default function WishlistSection({
@@ -100,11 +101,9 @@ export default function WishlistSection({
             ))}
           </div>
         ) : (
-          <div className="glass-panel mt-9 flex flex-col items-center rounded-3xl px-6 py-14 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-crimson-400/25 bg-crimson-700/15 text-crimson-300">
-              <Heart className="h-8 w-8" aria-hidden="true" />
-            </span>
-            <h3 className="mt-5 font-display text-2xl font-semibold text-ivory">
+          <div className="glass-panel mt-9 flex flex-col items-center rounded-3xl px-6 py-12 text-center">
+            <CuteSnowman className="h-24 w-20" />
+            <h3 className="mt-4 font-display text-2xl font-semibold text-ivory">
               Your wishlist is waiting to be filled
             </h3>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-300">

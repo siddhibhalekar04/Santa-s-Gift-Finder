@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Heart, Scale, X } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import FestiveCarousel from './components/FestiveCarousel';
 import GiftFinderForm from './components/GiftFinderForm';
 import ResultsSection from './components/ResultsSection';
 import AllSuggestionsSection from './components/AllSuggestionsSection';
@@ -10,6 +11,8 @@ import AboutSection from './components/AboutSection';
 import SurpriseModal from './components/SurpriseModal';
 import ComparisonDrawer from './components/ComparisonDrawer';
 import ImageLightboxModal from './components/ImageLightboxModal';
+import SnowfallLayer from './components/SnowfallLayer';
+import FloatingControls from './components/FloatingControls';
 import Footer from './components/Footer';
 import {
   DEFAULT_FORM_STATE,
@@ -34,15 +37,6 @@ const DEFAULT_RESULT_FILTERS = {
   maxPrice: '',
   inStockOnly: false,
 };
-
-const SNOWFLAKES = Array.from({ length: 22 }, (_, i) => ({
-  id: i,
-  left: `${(i * 4.7 + 2) % 98}%`,
-  size: `${3 + (i % 3) * 1.5}px`,
-  duration: `${13 + (i % 7) * 2.5}s`,
-  delay: `${-(i * 1.4) % 16}s`,
-  drift: `${(i % 2 === 0 ? 1 : -1) * (12 + (i % 4) * 9)}px`,
-}));
 
 const NORMALIZED_DEMO_CATALOGUE = normalizeDemoCatalogue(GIFT_CATALOGUE);
 
@@ -118,6 +112,24 @@ export default function App() {
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const revealEls = document.querySelectorAll('.scroll-reveal');
+    if (revealEls.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [resultData]);
 
   useEffect(() => {
     if (scrollToken === 0) return;
@@ -315,24 +327,9 @@ export default function App() {
         Skip to main content
       </a>
 
-      <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden="true">
-        {SNOWFLAKES.map((flake) => (
-          <span
-            key={flake.id}
-            className="snowflake"
-            style={{
-              left: flake.left,
-              width: flake.size,
-              height: flake.size,
-              animationDuration: flake.duration,
-              animationDelay: flake.delay,
-              '--snow-drift': flake.drift,
-            }}
-          />
-        ))}
-      </div>
+      <SnowfallLayer />
 
-      <div className="relative z-20 flex min-h-screen flex-col">
+      <div className="relative z-10 flex min-h-screen flex-col">
         <Navbar
           wishlistCount={wishlist.length}
           snowEnabled={snowEnabled}
@@ -342,6 +339,8 @@ export default function App() {
 
         <main id="main-content" className="flex-1">
           <Hero catalogueCount={NORMALIZED_DEMO_CATALOGUE.length} />
+
+          <FestiveCarousel />
 
           <GiftFinderForm
             values={formValues}
@@ -460,6 +459,11 @@ export default function App() {
       <ImageLightboxModal
         imageData={lightboxImage}
         onClose={() => setLightboxImage(null)}
+      />
+
+      <FloatingControls
+        snowEnabled={snowEnabled}
+        onToggleSnow={() => setSnowEnabled((prev) => !prev)}
       />
 
       {toast && (

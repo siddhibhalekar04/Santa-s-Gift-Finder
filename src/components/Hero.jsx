@@ -1,5 +1,6 @@
 import { ArrowDownRight, Sparkles, SlidersHorizontal, ShieldCheck, IndianRupee } from 'lucide-react';
 import heroIllustration from '../assets/hero-christmas.jpg';
+import { FairyLightsString, HangingOrnament } from './FestiveDecorations';
 
 const HIGHLIGHTS = [
   {
@@ -25,6 +26,17 @@ export default function Hero({ catalogueCount }) {
       id="home"
       className="relative overflow-hidden border-b border-white/5 pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24"
     >
+      {/* Subtle festive fairy lights garland & swinging ornaments */}
+      <FairyLightsString className="absolute top-0 right-0 left-0 opacity-75" />
+      <div className="pointer-events-none absolute top-0 left-6 hidden gap-4 lg:flex" aria-hidden="true">
+        <HangingOrnament color="gold" delay="0s" />
+        <HangingOrnament color="emerald" size="sm" delay="1.1s" />
+      </div>
+      <div className="pointer-events-none absolute top-0 right-8 hidden gap-4 xl:flex" aria-hidden="true">
+        <HangingOrnament color="crimson" size="sm" delay="0.6s" />
+        <HangingOrnament color="gold" delay="1.7s" />
+      </div>
+
       {/* Subtle festive background glows */}
       <div
         className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-emerald-800/20 blur-[120px]"

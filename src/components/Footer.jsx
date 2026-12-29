@@ -1,11 +1,16 @@
 import { Gift } from 'lucide-react';
+import { CandyCaneBell, CutePineTree, FairyLightsString } from './FestiveDecorations';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-navy-950/90 py-10">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-navy-950/90 pt-3 pb-16 sm:pb-12">
+      {/* Subtle festive fairy lights across the footer top edge */}
+      <FairyLightsString className="mb-4 opacity-70" />
+
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold-400/30 bg-emerald-900/60">
+          <CutePineTree className="hidden h-12 w-10 shrink-0 sm:block" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold-400/30 bg-emerald-900/60 sm:hidden">
             <Gift className="h-4 w-4 text-gold-300" aria-hidden="true" />
           </span>
           <div>
@@ -36,9 +41,12 @@ export default function Footer() {
           </a>
         </nav>
 
-        <p className="text-xs text-slate-500">
-          Built with React, Vite &amp; Tailwind CSS
-        </p>
+        <div className="flex items-center gap-2.5">
+          <CandyCaneBell className="hidden h-9 w-9 sm:block" />
+          <p className="text-xs text-slate-500">
+            Built with React, Vite &amp; Tailwind CSS
+          </p>
+        </div>
       </div>
     </footer>
   );

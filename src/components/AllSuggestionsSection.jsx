@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import GiftCard from './GiftCard';
 import RetailerBadge from './RetailerBadge';
+import { CutePineTree, CuteSantaIcon, CuteSnowman } from './FestiveDecorations';
 import {
   INTERESTS,
   RELATIONSHIPS,
@@ -19,6 +20,15 @@ import {
 import { RETAILERS } from '../integrations/retailerRegistry';
 import { evaluateProduct, filterAndSortProducts } from '../utils/recommendationEngine';
 import { formatINR } from '../utils/format';
+
+const MAGICAL_SUGGESTIONS = [
+  'candles',
+  'earbuds',
+  'watercolor',
+  'scarf',
+  'board game',
+  'engraved',
+];
 
 // Honest sort options — NO popularity sort because popularity data is unavailable
 const SUGGESTIONS_SORT_OPTIONS = [
@@ -152,7 +162,7 @@ export default function AllSuggestionsSection({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+        <div className="scroll-reveal flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-gold-400/30 bg-gold-500/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-gold-200 uppercase">
               <ShoppingBag className="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
@@ -287,25 +297,29 @@ export default function AllSuggestionsSection({
           })}
         </div>
 
-        {/* Search & Collapsible Filters Bar */}
-        <div className="mt-4 rounded-2xl border border-white/10 bg-navy-900/70 p-4">
+        {/* Magical Search Bar & Collapsible Filters */}
+        <div className="magical-search-glow relative mt-5 rounded-2xl border border-gold-400/25 bg-navy-900/80 p-4 transition-shadow">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gold-300"
-                aria-hidden="true"
-              />
-              <label htmlFor="all-suggestions-search" className="visually-hidden">
-                Search all suggestions
-              </label>
-              <input
-                id="all-suggestions-search"
-                type="search"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Search gift ideas by name, interest, or keyword..."
-                className="min-h-[42px] w-full rounded-xl border border-white/15 bg-navy-950/75 pr-4 pl-10 text-sm text-ivory placeholder:text-slate-500 focus:border-gold-400"
-              />
+            <div className="flex flex-1 items-center gap-3">
+              <CuteSantaIcon className="hidden h-10 w-10 shrink-0 sm:block" />
+              <div className="relative flex-1">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gold-300 transition-transform group-focus-within:scale-110"
+                  aria-hidden="true"
+                />
+                <label htmlFor="all-suggestions-search" className="visually-hidden">
+                  Search all suggestions
+                </label>
+                <input
+                  id="all-suggestions-search"
+                  type="search"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder="Find the perfect Christmas gift..."
+                  className="min-h-[44px] w-full rounded-xl border border-white/15 bg-navy-950/85 pr-4 pl-10 text-sm text-ivory placeholder:text-slate-400 transition-colors focus:border-gold-400"
+                />
+              </div>
+              <CutePineTree className="hidden h-10 w-9 shrink-0 lg:block" />
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -313,7 +327,7 @@ export default function AllSuggestionsSection({
                 type="button"
                 onClick={() => setShowFilters((prev) => !prev)}
                 aria-expanded={showFilters}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 text-xs font-semibold text-ivory transition-colors hover:border-gold-400/40"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 text-xs font-semibold text-ivory transition-colors hover:border-gold-400/40"
               >
                 <Filter className="h-3.5 w-3.5 text-gold-300" aria-hidden="true" />
                 <span>{showFilters ? 'Hide Filters' : 'More Filters'}</span>
@@ -323,13 +337,38 @@ export default function AllSuggestionsSection({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-white/12 bg-white/5 px-3.5 text-xs font-medium text-gold-200 transition-colors hover:bg-white/10"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/12 bg-white/5 px-3.5 text-xs font-medium text-gold-200 transition-colors hover:bg-white/10"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset</span>
                 </button>
               )}
             </div>
+          </div>
+
+          {/* Gift keyword quick suggestions */}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider text-gold-300 uppercase">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              Try:
+            </span>
+            {MAGICAL_SUGGESTIONS.map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => {
+                  setActiveCategory('All');
+                  setSearchText(term);
+                }}
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize transition-colors ${
+                  searchText.toLowerCase() === term
+                    ? 'border-gold-400/60 bg-gold-500/20 text-gold-100'
+                    : 'border-white/10 bg-white/5 text-slate-300 hover:border-emerald-400/40 hover:text-ivory'
+                }`}
+              >
+                {term}
+              </button>
+            ))}
           </div>
 
           {showFilters && (
@@ -467,7 +506,8 @@ export default function AllSuggestionsSection({
             ))}
           </div>
         ) : (
-          <div className="glass-panel mt-8 rounded-3xl px-6 py-12 text-center">
+          <div className="glass-panel mt-8 flex flex-col items-center rounded-3xl px-6 py-12 text-center">
+            <CuteSnowman className="mb-3 h-24 w-20" />
             <h3 className="font-display text-2xl font-semibold text-ivory">
               No suggestions match those filters
             </h3>
